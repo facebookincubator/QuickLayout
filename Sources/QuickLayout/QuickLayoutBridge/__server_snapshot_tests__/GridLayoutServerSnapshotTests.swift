@@ -816,7 +816,7 @@ final class GridLayoutServerSnapshotTests: FBServerSnapshotTestCase {
     buildRowAlignmentOverridesGridAlignment()
   }
 
-  //Column alignment cases
+  // Column alignment cases
 
   func testGridColumnAlignmentLeading() {
     buildGridColumnAlignment(alignment: .leading)
@@ -834,7 +834,7 @@ final class GridLayoutServerSnapshotTests: FBServerSnapshotTestCase {
     buildGridColumnAlignmentSecondRow(alignment: .trailing)
   }
 
-  //Grid cell anchor cases
+  // Grid cell anchor cases
 
   func testGridCellAnchorTopLeading() {
     buildGridCellAnchorGrid(alignment: .topLeading)

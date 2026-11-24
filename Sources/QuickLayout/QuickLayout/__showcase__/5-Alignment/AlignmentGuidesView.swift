@@ -38,7 +38,7 @@ final class AlignmentGuidesView: UIView {
 
   var body: Layout {
     ///
-    ///Note: This is for demonstration purposes only. Prefer using .padding() modifier when the alignmentGuide returns fixed value.
+    /// Note: This is for demonstration purposes only. Prefer using .padding() modifier when the alignmentGuide returns fixed value.
     ///
     VStack(alignment: .leading, spacing: 5) {
       groceriesTitleLabel

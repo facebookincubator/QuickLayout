@@ -420,7 +420,7 @@ final class VFlowServerSnapShotTests: FBServerSnapshotTestCase {
     )
   }
 
-  //Mark - RTL
+  // Mark - RTL
 
   func testMultipleChildrenItemAlignmentLeadingRTL() {
     buildVflowMultipleChildrenSameSizeMultiLine(
