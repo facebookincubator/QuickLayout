@@ -85,7 +85,8 @@ final class BodyAppearanceCoordinator: NSObject, @preconcurrency CAAnimationDele
 
   private func animateAppearanceIfNeeded(for view: UIView) {
     guard UIView.inheritedAnimationDuration > 0 && !disableViewAppearanceAnimations else { return }
-    let animation = buildOpacityAnimation(initialOpacity: 0, targetOpacity: view.alpha)
+    // The fade ends at the layer's own opacity and then removes itself, so an alpha the view takes later, such as a control that becomes enabled, shows.
+    let animation = buildOpacityAnimation(initialOpacity: 0, targetOpacity: nil, holdsEnd: false)
     view.layer.add(animation, forKey: appearanceAnimationKey)
   }
 
@@ -94,7 +95,8 @@ final class BodyAppearanceCoordinator: NSObject, @preconcurrency CAAnimationDele
       view.removeFromSuperview()
       return
     }
-    let animation = buildOpacityAnimation(initialOpacity: view.alpha, targetOpacity: 0)
+    // The fade-out holds the view at 0 until `animationDidStop` removes it.
+    let animation = buildOpacityAnimation(initialOpacity: view.alpha, targetOpacity: 0, holdsEnd: true)
     animation.delegate = self
     animation.setValue(disappearanceAnimationID, forKey: disappearanceAnimationIDKey)
     disappearingViewAnimations[disappearanceAnimationID] = Weak(value: view)
@@ -102,11 +104,12 @@ final class BodyAppearanceCoordinator: NSObject, @preconcurrency CAAnimationDele
     disappearanceAnimationID += 1
   }
 
-  private func buildOpacityAnimation(initialOpacity: CGFloat, targetOpacity: CGFloat) -> CABasicAnimation {
+  /// An opacity fade over the inherited animation duration, to `targetOpacity` or, when nil, to the layer's own opacity. A fade that `holdsEnd` stays on the layer at its end; otherwise it removes itself.
+  private func buildOpacityAnimation(initialOpacity: CGFloat, targetOpacity: CGFloat?, holdsEnd: Bool) -> CABasicAnimation {
     let animation = CABasicAnimation(keyPath: "opacity")
     animation.duration = UIView.inheritedAnimationDuration
-    animation.fillMode = .forwards
-    animation.isRemovedOnCompletion = false
+    animation.fillMode = holdsEnd ? .forwards : .removed
+    animation.isRemovedOnCompletion = !holdsEnd
     animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
     animation.fromValue = initialOpacity
     animation.toValue = targetOpacity
