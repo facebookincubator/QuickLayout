@@ -100,13 +100,15 @@ final class ThreadSafetyTests: XCTestCase {
         }
       }
 
-    let expectation = XCTestExpectation(description: "Layout on background queue")
+    // Block on a DispatchGroup rather than XCTest expectations: `wait(for:)` spins the main run
+    // loop, which can drain pending UIKit scene invalidation left by other tests' UIWindows and
+    // crash the hostless xctest process.
+    let group = DispatchGroup()
     let queue = DispatchQueue(label: "com.quick_layout.test_queue")
-    queue.async {
+    queue.async(group: group) {
       _ = layout1.sizeThatFits(CGSize(width: 100, height: 100))
-      expectation.fulfill()
     }
-    wait(for: [expectation], timeout: 15.0)
+    XCTAssertEqual(group.wait(timeout: .now() + 15.0), .success)
 
     XCTAssertEqual(element1.layoutMainAxis, [.horizontal])
     XCTAssertEqual(element1.flexibilityMainAxis, [.horizontal])
